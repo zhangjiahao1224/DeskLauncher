@@ -54,6 +54,19 @@ dotnet publish .\src\DeskLauncher\DeskLauncher.csproj -c Release -r win-x64 --se
 
 The packaged executable is `release\DeskLauncher.exe`.
 
+## Automated releases
+
+Tag a commit that contains the release workflow with a version that matches `v*`, then push the tag to GitHub. For example:
+
+```powershell
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+The [release workflow](.github/workflows/release.yml) builds a self-contained, single-file Windows x64 executable on a GitHub-hosted Windows runner and uploads `DeskLauncher.exe` to the release for that tag.
+
+Once the workflow is on the default branch, select **Run workflow** in the Actions tab to run a build-only check. Launch lists and shortcut copies in your local AppData directory are outside the build.
+
 ## Local data
 
 Launch lists and copies of imported shortcuts are stored in `%LOCALAPPDATA%\DeskLauncher`. This folder can contain personal file paths, URLs, and shortcut arguments. To back up your data, copy the folder.

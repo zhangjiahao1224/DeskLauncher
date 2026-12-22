@@ -1,0 +1,101 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch' || github.event.deleted == false
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Windows x64 single-file executable
+        id: build
+        shell: pwsh
+        run: |
+          $privatePatterns = @(
+            ':(glob,icase)**/items.json', ':(glob,icase)**/shortcuts/**',
+            ':(glob,icase)**/*.lnk', ':(glob,icase)**/*.url'
+          )
+          $privateFiles = @(git ls-files -- @privatePatterns)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($privateFiles.Count -gt 0) { throw 'Launcher data must be excluded from the build source.' }
+
+          $publishDir = Join-Path $env:RUNNER_TEMP 'desklauncher-release'
+          $publishArgs = @(
+            '--configuration', 'Release',
+            '--runtime', 'win-x64',
+            '--self-contained', 'true',
+            '-p:PublishSingleFile=true',
+            '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '-p:EnableCompressionInSingleFile=true',
+            '--output', $publishDir
+          )
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and
+              $env:GITHUB_REF_NAME -cmatch '^v([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?)$') {
+            $publishArgs += "-p:Version=$($Matches[1])"
+          }
+          dotnet publish src/DeskLauncher/DeskLauncher.csproj @publishArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $exe = Get-Item -LiteralPath (Join-Path $publishDir 'DeskLauncher.exe')
+          if ($exe.Length -eq 0 -or @(Get-ChildItem -LiteralPath $publishDir -Force).Count -ne 1) {
+            throw 'The publish directory must contain only DeskLauncher.exe.'
+          }
+          "exe=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+          $sha256 = (Get-FileHash -LiteralPath $exe.FullName).Hash
+          "DeskLauncher.exe (Windows x64), SHA-256: $sha256" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Publish to GitHub Releases
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXE_PATH: ${{ steps.build.outputs.exe }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = $env:GITHUB_REF_NAME
+          $repo = $env:GITHUB_REPOSITORY
+          $releaseJson = gh release view $tag --repo $repo --json assets,isDraft 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            $flags = @('--verify-tag', '--generate-notes')
+            if ($tag -cmatch '^v[0-9]+\.[0-9]+\.[0-9]+-') { $flags += '--prerelease' }
+            gh release create $tag $env:EXE_PATH --repo $repo @flags
+            exit $LASTEXITCODE
+          }
+
+          $release = $releaseJson | ConvertFrom-Json
+          $existing = $release.assets | Where-Object name -EQ 'DeskLauncher.exe'
+          if (!$existing) {
+            gh release upload $tag $env:EXE_PATH --repo $repo
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } elseif ($existing.size -le 0) {
+            throw 'DeskLauncher.exe exists as an incomplete attachment. Check the release before retrying.'
+          } else {
+            Write-Output 'DeskLauncher.exe is already attached to this release.'
+          }
+
+          if ($release.isDraft) {
+            gh release edit $tag --repo $repo --draft=false --verify-tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

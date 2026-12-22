@@ -54,6 +54,19 @@ dotnet publish .\src\DeskLauncher\DeskLauncher.csproj -c Release -r win-x64 --se
 
 发行文件为 `release\DeskLauncher.exe`。
 
+## 自动发布
+
+在包含发布工作流的提交上创建符合 `v*` 的版本标签，再将标签推送到 GitHub。例如：
+
+```powershell
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+[发布工作流](.github/workflows/release.yml) 会在 GitHub 托管的 Windows 运行器上构建 Windows x64 自包含单文件 EXE，并把 `DeskLauncher.exe` 上传到对应标签的 Release。
+
+工作流进入默认分支后，可在 Actions 页面点击 **Run workflow** 手动验证构建。Release 由推送版本标签触发。本机 AppData 中的清单和快捷方式副本在构建范围之外。
+
 ## 本机数据
 
 清单和导入的快捷方式副本保存在 `%LOCALAPPDATA%\DeskLauncher`。其中可能包含个人文件路径、网址和快捷方式参数，备份时可复制该目录。
