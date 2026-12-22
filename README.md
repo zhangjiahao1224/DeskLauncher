@@ -1,18 +1,41 @@
 # 桌面启动器
 
-在 Windows 上把常用软件整理成多份启动清单，通过同一个桌面入口打开面板，再一键启动当前清单中勾选的软件。
+把常用软件整理成多份清单，双击同一个桌面图标打开面板，再一键启动当前清单中勾选的软件。
 
-[在 GitHub Releases 下载 Windows 11 x64 版](https://github.com/zhangjiahao1224/DeskLauncher/releases/latest)
+## [⬇ 直接下载 DeskLauncher.exe（Windows 11 x64）](https://github.com/zhangjiahao1224/DeskLauncher/releases/latest/download/DeskLauncher.exe)
 
-## 使用
+下载后可直接运行。[查看 GitHub Releases 和版本说明](https://github.com/zhangjiahao1224/DeskLauncher/releases)
 
-1. 在 Windows 11 x64 上打开 `DeskLauncher.exe`，点击「创建桌面入口」。之后双击桌面上的「桌面启动器」图标即可打开面板。
-2. 在面板中切换、新建、复制、重命名或删除清单。「复制清单」会带上原清单的顺序、勾选状态和延迟，方便以现有清单为起点。旧版的单份清单会自动迁入「常用软件」。
-3. 点击「从开始菜单添加」，可按名称搜索有开始菜单快捷方式的软件，并将选中的条目加入当前清单。也可以将文件拖到导入区，或使用「选择文件」。支持导入 Windows 快捷方式 `.lnk`、互联网快捷方式 `.url` 和可执行文件 `.exe`。
-4. 勾选要成批启动的软件，在清单内拖动条目调整顺序。每条可设定 0–300 秒延迟，批量启动时会在打开该条目之前等待。双击条目可以立即单独打开。
-5. 点击「启动」后，可在面板里查看等待、已发送请求和失败等逐项结果。「取消后续启动」会跳过还未发出的启动请求。选中失败项目后，可以「查看原因」「重试」或「重新定位」。
+## 三步启动一组软件
 
-关闭管理窗口后，从系统托盘可以重新打开面板。要结束启动器，在托盘菜单中选择「退出桌面启动器」。
+以下截图使用示例清单和软件。
+
+### 1. 选择清单
+
+在「当前清单」下拉框中选择「开发工作台」。也可以切换到「日常办公」或「仿真检查」。
+
+![当前清单下拉框显示日常办公、开发工作台和仿真检查](docs/screenshots/switch-lists.jpg)
+
+### 2. 勾选软件，点击「启动」
+
+勾选「代码编辑器」「本地终端」和「项目文档」，让「日志查看器」保持未勾选，然后点击右上角的「启动」。
+
+![开发工作台中勾选三项软件，右上角显示启动按钮](docs/screenshots/choose-and-launch.jpg)
+
+### 3. 查看逐项结果
+
+前三项显示「已发送请求」，表示启动器已向 Windows 提交启动请求。「日志查看器」显示「未勾选」。
+
+![启动结果显示前三项已发送请求，日志查看器未勾选](docs/screenshots/launch-results.jpg)
+
+## 日常使用
+
+- **创建桌面入口。** 首次运行 `DeskLauncher.exe` 后点击「创建桌面入口」。以后双击桌面上的「桌面启动器」图标就能打开面板。
+- **添加软件。** 用「从开始菜单添加」按名称或文件夹搜索快捷方式，也可以拖入文件或点击「选择文件」。支持 Windows 快捷方式 `.lnk`、互联网快捷方式 `.url` 和可执行文件 `.exe`。
+- **管理清单。** 支持新建、复制、重命名和删除。复制会带上原清单的顺序、勾选状态和延迟。旧版的单份清单会自动迁入「常用软件」。
+- **调整启动顺序。** 拖动条目排序，可为每项设置 0–300 秒延迟。批量启动时会在发出该项请求前等待。双击条目可立即单独打开。
+- **处理启动失败。** 选中失败项，可查看原因、重试或重新定位目标。「取消后续启动」可跳过尚未发出的启动请求。
+- **使用系统托盘。** 关闭窗口后可以从托盘重新打开面板。要结束程序，选择「退出桌面启动器」。
 
 ## 构建和打包
 
@@ -23,8 +46,8 @@ dotnet build .\src\DeskLauncher\DeskLauncher.csproj -c Release
 dotnet publish .\src\DeskLauncher\DeskLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o .\release
 ```
 
-发行文件为 `release\DeskLauncher.exe`。准备发布到 GitHub 时，将 `src/`、`README.md` 和 `.gitignore` 提交到仓库，再将自包含 EXE 单独上传到 GitHub Releases。
+发行文件为 `release\DeskLauncher.exe`。
 
 ## 本机数据
 
-清单和导入的快捷方式副本保存在 `%LOCALAPPDATA%\DeskLauncher`。其中可能包含个人文件路径、网址或快捷方式参数。备份时可复制该目录，公开发布时只打包上面的 EXE。
+清单和导入的快捷方式副本保存在 `%LOCALAPPDATA%\DeskLauncher`。其中可能包含个人文件路径、网址和快捷方式参数，备份时可复制该目录。
