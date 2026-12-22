@@ -57,3 +57,7 @@ dotnet publish .\src\DeskLauncher\DeskLauncher.csproj -c Release -r win-x64 --se
 ## 本机数据
 
 清单和导入的快捷方式副本保存在 `%LOCALAPPDATA%\DeskLauncher`。其中可能包含个人文件路径、网址和快捷方式参数，备份时可复制该目录。
+
+## 开源许可
+
+本项目采用 [MIT 许可证](LICENSE)。

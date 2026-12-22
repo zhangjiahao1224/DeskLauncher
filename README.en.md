@@ -57,3 +57,7 @@ The packaged executable is `release\DeskLauncher.exe`.
 ## Local data
 
 Launch lists and copies of imported shortcuts are stored in `%LOCALAPPDATA%\DeskLauncher`. This folder can contain personal file paths, URLs, and shortcut arguments. To back up your data, copy the folder.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
