@@ -6,9 +6,13 @@
 
 下载后可直接运行。[查看 GitHub Releases 和版本说明](https://github.com/zhangjiahao1224/DeskLauncher/releases)
 
-## 三步启动一组软件
+## 操作演示
 
-以下截图使用示例清单和软件。
+动图和下方截图均使用示例清单。
+
+![从日常办公切换到开发工作台，点击启动，等待延迟并查看逐项结果](docs/screenshots/launch-walkthrough.gif)
+
+## 三步启动一组软件
 
 ### 1. 选择清单
 
